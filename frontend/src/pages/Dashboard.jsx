@@ -9,6 +9,8 @@ import {
 } from 'lucide-react'
 
 import ServiceCard from '../components/ServiceCard'
+import NetworkOverview from '../components/NetworkOverview'
+
 
 import {
   getSystemHealth,
@@ -104,8 +106,10 @@ export default function Dashboard() {
     },
   ]
 
-  return (
-    <div className="space-y-8">
+return (
+  <div className="space-y-6">
+
+    <NetworkOverview />
 
       <section className="flex flex-wrap items-center
                           justify-between gap-4">
