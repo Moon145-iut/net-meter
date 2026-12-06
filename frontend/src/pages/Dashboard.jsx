@@ -9,10 +9,15 @@ import {
 } from 'lucide-react'
 
 import ServiceCard from '../components/ServiceCard'
-import { getSystemHealth } from '../services/api'
+
+import {
+  getSystemHealth,
+  getAutomationHealth,
+} from '../services/api'
 
 export default function Dashboard() {
   const [health, setHealth] = useState(null)
+  const [automation, setAutomation] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [lastChecked, setLastChecked] = useState(null)
@@ -22,29 +27,33 @@ export default function Dashboard() {
     let active = true
 
     async function loadHealth() {
-      setLoading(true)
-      setError('')
+      const results = await Promise.allSettled([
+        getSystemHealth(),
+        getAutomationHealth(),
+      ])
 
-      try {
-        const data = await getSystemHealth()
+      if (!active) return
 
-        if (active) {
-          setHealth(data)
-          setLastChecked(new Date())
-        }
-      } catch {
-        if (active) {
-          setHealth(null)
-          setError(
-            'Unable to connect to Laravel. ' +
-            'Check whether the backend server is running.'
-          )
-        }
-      } finally {
-        if (active) {
-          setLoading(false)
-        }
+      const [backendResult, automationResult] = results
+      const errors = []
+
+      if (backendResult.status === 'fulfilled') {
+        setHealth(backendResult.value)
+      } else {
+        setHealth(null)
+        errors.push('Laravel backend is unavailable.')
       }
+
+      if (automationResult.status === 'fulfilled') {
+        setAutomation(automationResult.value)
+      } else {
+        setAutomation(null)
+        errors.push('Python automation is unavailable.')
+      }
+
+      setError(errors.join(' '))
+      setLastChecked(new Date())
+      setLoading(false)
     }
 
     loadHealth()
@@ -53,6 +62,12 @@ export default function Dashboard() {
       active = false
     }
   }, [refreshCount])
+
+  function refreshServices() {
+    setLoading(true)
+    setError('')
+    setRefreshCount(count => count + 1)
+  }
 
   const services = [
     {
@@ -76,12 +91,14 @@ export default function Dashboard() {
       status: loading
         ? 'checking'
         : health?.services?.redis ?? 'unknown',
-      description: 'Cache and background queues',
+      description: 'Caching and background queues',
       icon: Activity,
     },
     {
       name: 'Python Service',
-      status: 'pending',
+      status: loading
+        ? 'checking'
+        : automation?.status ?? 'offline',
       description: 'Automation and reconciliation',
       icon: Network,
     },
@@ -94,7 +111,6 @@ export default function Dashboard() {
                           justify-between gap-4">
 
         <div>
-
           <p className="text-sm font-medium text-blue-600">
             NETOPS ERP
           </p>
@@ -107,12 +123,12 @@ export default function Dashboard() {
           <p className="mt-2 text-sm text-slate-500">
             Monitor application services and infrastructure.
           </p>
-
         </div>
 
         <button
+          type="button"
           disabled={loading}
-          onClick={() => setRefreshCount(count => count + 1)}
+          onClick={refreshServices}
           className="flex items-center gap-2 rounded-lg
                      bg-blue-600 px-4 py-3 text-sm
                      font-medium text-white
@@ -130,9 +146,11 @@ export default function Dashboard() {
       </section>
 
       {error && (
-        <div role="alert"
-             className="rounded-lg border border-red-200
-                        bg-red-50 p-4 text-sm text-red-700">
+        <div
+          role="alert"
+          className="rounded-lg border border-red-200
+                     bg-red-50 p-4 text-sm text-red-700"
+        >
           {error}
         </div>
       )}
@@ -157,7 +175,7 @@ export default function Dashboard() {
         </h2>
 
         <p className="mt-1 text-sm text-slate-500">
-          Latest service status from the backend.
+          Latest service status from Laravel and FastAPI.
         </p>
 
         <div className="mt-6 divide-y divide-slate-100">
@@ -168,7 +186,6 @@ export default function Dashboard() {
               className="flex items-center
                          justify-between gap-4 py-4"
             >
-
               <div>
                 <p className="text-sm font-medium">
                   {service.name}
@@ -183,7 +200,6 @@ export default function Dashboard() {
                                text-slate-600">
                 {service.status}
               </span>
-
             </div>
           ))}
 
@@ -196,6 +212,43 @@ export default function Dashboard() {
               : 'Not checked yet'
           }
         </p>
+
+      </section>
+
+      <section className="rounded-xl border border-slate-200
+                          bg-white p-6 shadow-sm">
+
+        <h2 className="text-lg font-semibold">
+          Python Automation Connections
+        </h2>
+
+        <div className="mt-4 grid gap-4 sm:grid-cols-2">
+
+          <div className="rounded-lg bg-slate-50 p-4">
+            <p className="text-sm text-slate-500">
+              Database connection
+            </p>
+
+            <p className="mt-2 font-semibold capitalize">
+              {loading
+                ? 'checking'
+                : automation?.services?.database ?? 'unknown'}
+            </p>
+          </div>
+
+          <div className="rounded-lg bg-slate-50 p-4">
+            <p className="text-sm text-slate-500">
+              Redis connection
+            </p>
+
+            <p className="mt-2 font-semibold capitalize">
+              {loading
+                ? 'checking'
+                : automation?.services?.redis ?? 'unknown'}
+            </p>
+          </div>
+
+        </div>
 
       </section>
 
