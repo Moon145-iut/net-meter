@@ -52,4 +52,8 @@ class Subscription extends Model
     {
         return $this->belongsTo(InternetPlan::class);
     }
+    public function invoices(): HasMany
+{
+    return $this->hasMany(Invoice::class);
+}
 }
