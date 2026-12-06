@@ -3,6 +3,8 @@
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\HealthController;
+use App\Http\Controllers\Api\CustomerController;
+use App\Http\Controllers\Api\InternetPlanController;
 
 Route::get('/health', [HealthController::class, 'index']);
 
@@ -36,3 +38,104 @@ Route::middleware('auth:sanctum')
     ->get('/user', function (Request $request) {
         return $request->user();
     });
+
+Route::middleware('auth:sanctum')
+    ->prefix('customers')
+    ->group(function () {
+
+        Route::get(
+            '/',
+            [CustomerController::class, 'index']
+        )->middleware('permission:customers.view');
+
+        Route::get(
+            '/{customer}',
+            [CustomerController::class, 'show']
+        )->middleware('permission:customers.view');
+
+        Route::post(
+            '/',
+            [CustomerController::class, 'store']
+        )->middleware('permission:customers.manage');
+
+        Route::patch(
+            '/{customer}',
+            [CustomerController::class, 'update']
+        )->middleware('permission:customers.manage');
+
+        Route::delete(
+            '/{customer}',
+            [CustomerController::class, 'destroy']
+        )->middleware('permission:customers.manage');
+
+    });
+
+Route::middleware('auth:sanctum')
+    ->prefix('internet-plans')
+    ->group(function () {
+
+        Route::get(
+            '/',
+            [InternetPlanController::class, 'index']
+        )->middleware('permission:plans.view');
+
+        Route::get(
+            '/{internetPlan}',
+            [InternetPlanController::class, 'show']
+        )->middleware('permission:plans.view');
+
+        Route::patch(
+            '/{internetPlan}',
+            [InternetPlanController::class, 'update']
+        )->middleware('permission:plans.manage');
+
+    });
+
+    Route::middleware('auth:sanctum')->group(function () {
+
+    Route::get(
+        '/auth/me',
+        [\App\Http\Controllers\Api\AuthController::class, 'me']
+    );
+
+
+    Route::prefix('radius')->group(function () {
+
+        Route::get(
+            '/health',
+            [\App\Http\Controllers\Api\RadiusHealthController::class, 'index']
+        )->middleware('permission:radius.view');
+
+
+        Route::get(
+            '/accounts',
+            [\App\Http\Controllers\Api\RadiusAccountController::class, 'index']
+        )->middleware('permission:radius.view');
+
+
+        Route::get(
+            '/groups',
+            [\App\Http\Controllers\Api\RadiusGroupController::class, 'index']
+        )->middleware('permission:plans.view');
+
+
+        Route::get(
+            '/sessions',
+            [\App\Http\Controllers\Api\RadiusSessionController::class, 'index']
+        )->middleware('permission:sessions.view');
+
+
+        Route::get(
+            '/sessions/active',
+            [\App\Http\Controllers\Api\RadiusSessionController::class, 'active']
+        )->middleware('permission:sessions.view');
+
+
+        Route::get(
+            '/statistics',
+            [\App\Http\Controllers\Api\RadiusSessionController::class, 'statistics']
+        )->middleware('permission:sessions.view');
+
+    });
+
+});
