@@ -32,6 +32,22 @@ return [
 
     'connections' => [
 
+        'radius' => [
+    'driver' => 'mariadb',
+    'host' => env('RADIUS_DB_HOST', '127.0.0.1'),
+    'port' => env('RADIUS_DB_PORT', '3306'),
+    'database' => env('RADIUS_DB_DATABASE', 'netops_radius'),
+    'username' => env('RADIUS_DB_USERNAME', 'netops_radius_reader'),
+    'password' => env('RADIUS_DB_PASSWORD', ''),
+    'unix_socket' => '',
+    'charset' => 'utf8mb4',
+    'collation' => 'utf8mb4_unicode_ci',
+    'prefix' => '',
+    'prefix_indexes' => true,
+    'strict' => true,
+    'engine' => null,
+],
+
         'sqlite' => [
             'driver' => 'sqlite',
             'url' => env('DB_URL'),
