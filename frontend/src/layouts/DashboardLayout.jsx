@@ -3,6 +3,7 @@ import { Outlet } from 'react-router-dom'
 import { Menu, UserCircle } from 'lucide-react'
 
 import Sidebar from '../components/Sidebar'
+import AccountBar from '../components/AccountBar'
 
 export default function DashboardLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false)
@@ -62,7 +63,10 @@ export default function DashboardLayout() {
         </header>
 
         <main className="p-5 lg:p-8">
-          <Outlet />
+          <>
+  <AccountBar />
+  <Outlet />
+</>
         </main>
 
       </div>

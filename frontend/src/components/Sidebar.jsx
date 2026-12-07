@@ -17,6 +17,9 @@ import {
   X,
 } from 'lucide-react'
 
+import { useAuth } from '../context/AuthContext'
+import { routePermissions } from '../config/permissions'
+
 const navigation = [
   { name: 'Dashboard', path: '/', icon: LayoutDashboard },
   { name: 'Customers', path: '/customers', icon: Users },
@@ -33,6 +36,14 @@ const navigation = [
 ]
 
 export default function Sidebar({ open, onClose }) {
+  const { hasPermission } = useAuth()
+  function canAccessItem(item) {
+  const permission = routePermissions[item.path]
+
+  return Boolean(
+    permission && hasPermission(permission)
+  )
+}
   return (
     <>
       {open && (
@@ -85,26 +96,26 @@ export default function Sidebar({ open, onClose }) {
 
           <div className="space-y-1">
 
-            {navigation.map(({ name, path, icon: Icon }) => (
-              <NavLink
-                key={path}
-                to={path}
-                end={path === '/'}
-                onClick={onClose}
-                className={({ isActive }) =>
-                  `flex items-center gap-3 rounded-lg
-                  px-3 py-3 text-sm transition-colors
-                  ${
-                    isActive
-                      ? 'bg-blue-600 text-white'
-                      : 'text-slate-300 hover:bg-slate-800'
-                  }`
-                }
-              >
-                <Icon size={18} />
-                {name}
-              </NavLink>
-            ))}
+{navigation.filter(canAccessItem).map(item => (
+  <NavLink
+    key={item.path}
+    to={item.path}
+    end={item.path === '/'}
+    onClick={onClose}
+    className={({ isActive }) =>
+      `flex items-center gap-3 rounded-lg
+      px-3 py-3 text-sm transition-colors
+      ${
+        isActive
+          ? 'bg-blue-600 text-white'
+          : 'text-slate-300 hover:bg-slate-800'
+      }`
+    }
+  >
+    <item.icon size={20} className="shrink-0" />
+    <span>{item.name}</span>
+  </NavLink>
+))}
 
           </div>
 

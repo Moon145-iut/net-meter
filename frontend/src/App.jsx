@@ -21,6 +21,7 @@ import InternetPlans from './pages/InternetPlans'
 import NetworkSessions from './pages/NetworkSessions'
 import Subscriptions from './pages/Subscriptions'
 import Invoices from './pages/Invoices'
+import Payments from './pages/Payments'
 
 import { routePermissions } from './config/permissions'
 
@@ -28,7 +29,6 @@ import { routePermissions } from './config/permissions'
 // Modules that are not implemented yet.
 
 const modules = [
-  { path: 'payments', title: 'Payment Management' },
   { path: 'tickets', title: 'Support Tickets' },
   { path: 'inventory', title: 'Inventory Management' },
   { path: 'reports', title: 'Reports and Analytics' },
@@ -128,6 +128,19 @@ export default function App() {
                     permission={routePermissions['/invoices']}
                   >
                     <Invoices />
+                  </PermissionRoute>
+                }
+              />
+
+              {/* Payment Management */}
+
+              <Route
+                path="payments"
+                element={
+                  <PermissionRoute
+                    permission={routePermissions['/payments']}
+                  >
+                    <Payments />
                   </PermissionRoute>
                 }
               />

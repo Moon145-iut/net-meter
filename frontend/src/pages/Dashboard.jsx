@@ -10,6 +10,7 @@ import {
 
 import ServiceCard from '../components/ServiceCard'
 import NetworkOverview from '../components/NetworkOverview'
+import { useAuth } from '../context/AuthContext'
 
 
 import {
@@ -24,6 +25,13 @@ export default function Dashboard() {
   const [error, setError] = useState('')
   const [lastChecked, setLastChecked] = useState(null)
   const [refreshCount, setRefreshCount] = useState(0)
+
+  const { hasPermission } = useAuth()
+
+const canViewNetworkOverview =
+  hasPermission('radius.view') &&
+  hasPermission('plans.view') &&
+  hasPermission('sessions.view')
 
   useEffect(() => {
     let active = true
@@ -109,7 +117,7 @@ export default function Dashboard() {
 return (
   <div className="space-y-6">
 
-    <NetworkOverview />
+    {canViewNetworkOverview && <NetworkOverview />}
 
       <section className="flex flex-wrap items-center
                           justify-between gap-4">
