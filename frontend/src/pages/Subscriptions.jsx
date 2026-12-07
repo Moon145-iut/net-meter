@@ -19,6 +19,7 @@ import {
 
 import { useAuth } from '../context/AuthContext'
 import SubscriptionForm from '../components/SubscriptionForm'
+import SubscriptionLifecycle from '../components/SubscriptionLifecycle'
 
 import {
   getSubscriptions,
@@ -657,6 +658,9 @@ export default function Subscriptions() {
 
       </section>
 
+      {canManage && (
+        <SubscriptionLifecycle onChanged={refresh} />
+      )}
 
       {/* Statistics */}
 

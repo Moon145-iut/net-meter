@@ -22,6 +22,7 @@ import NetworkSessions from './pages/NetworkSessions'
 import Subscriptions from './pages/Subscriptions'
 import Invoices from './pages/Invoices'
 import Payments from './pages/Payments'
+import SupportTickets from './pages/SupportTickets'
 
 import { routePermissions } from './config/permissions'
 
@@ -29,7 +30,6 @@ import { routePermissions } from './config/permissions'
 // Modules that are not implemented yet.
 
 const modules = [
-  { path: 'tickets', title: 'Support Tickets' },
   { path: 'inventory', title: 'Inventory Management' },
   { path: 'reports', title: 'Reports and Analytics' },
   { path: 'settings', title: 'System Settings' },
@@ -169,6 +169,19 @@ export default function App() {
                     permission={routePermissions['/sessions']}
                   >
                     <NetworkSessions />
+                  </PermissionRoute>
+                }
+              />
+
+              {/* Support Tickets */}
+
+              <Route
+                path="tickets"
+                element={
+                  <PermissionRoute
+                    permission={routePermissions['/tickets']}
+                  >
+                    <SupportTickets />
                   </PermissionRoute>
                 }
               />

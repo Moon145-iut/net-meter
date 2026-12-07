@@ -298,18 +298,47 @@ class SubscriptionController extends Controller
 
                 $this->ensureEditable($record);
 
-                $record->update([
-                    'status' => 'cancelled',
-                    'end_date' => now()->toDateString(),
-                    'next_billing_date' => null,
-                ]);
+                $oldValues = [
+                    'status' => $record->status,
+                    'provisioning_status' =>
+                        $record->provisioning_status,
+                    'end_date' =>
+                        $record->end_date?->toDateString(),
+                ];
+
+                $today = now('Asia/Dhaka')->toDateString();
+
+                $record->status = 'cancelled';
+                $record->provisioning_status = 'deprovisioned';
+                $record->next_billing_date = null;
+
+                if (
+                    $record->start_date->toDateString() <= $today
+                    && (
+                        !$record->end_date
+                        || $record->end_date->toDateString() > $today
+                    )
+                ) {
+                    $record->end_date = $today;
+                }
+
+                Subscription::trustedLifecycleWrite(
+                    fn () => $record->saveOrFail()
+                );
 
                 $this->writeAudit(
                     $request,
                     'subscription.cancelled',
                     $record,
-                    ['status' => 'pending'],
-                    ['status' => 'cancelled']
+                    $oldValues,
+                    [
+                        'status' => $record->status,
+                        'provisioning_status' =>
+                            $record->provisioning_status,
+                        'end_date' =>
+                            $record->end_date?->toDateString(),
+                        'financial_records_preserved' => true,
+                    ]
                 );
 
                 return $record;

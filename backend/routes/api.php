@@ -16,7 +16,9 @@ use App\Http\Controllers\Api\EligiblePaymentController;
 use App\Http\Controllers\Api\PaymentRecordingController;
 use App\Http\Controllers\Api\PaymentReceiptController;
 use App\Http\Controllers\Api\SubscriptionActivationController;
+use App\Http\Controllers\Api\SubscriptionLifecycleController;
 use App\Http\Controllers\Api\BillingOverviewController;
+use App\Http\Controllers\Api\SupportTicketController;
 
 Route::get('/health', [HealthController::class, 'index']);
 
@@ -161,6 +163,18 @@ Route::middleware('auth:sanctum')
             SubscriptionController::class, 'index'
         ])->middleware('permission:subscriptions.view');
 
+        Route::get('/lifecycle', [
+            SubscriptionLifecycleController::class, 'index'
+        ])->middleware('permission:subscriptions.manage');
+
+        Route::post('/{subscription}/lifecycle', [
+            SubscriptionLifecycleController::class, 'execute'
+        ])->whereNumber('subscription')
+            ->middleware([
+                'permission:subscriptions.manage',
+                'throttle:30,1',
+            ]);
+
         Route::get('/{subscription}', [
             SubscriptionController::class, 'show'
         ])->middleware('permission:subscriptions.view');
@@ -300,3 +314,46 @@ Route::get(
         'auth:sanctum',
         'permission:payments.view',
     ]);
+
+// Support ticket management
+
+Route::middleware('auth:sanctum')->group(function () {
+    Route::get(
+        '/tickets',
+        [SupportTicketController::class, 'index']
+    )->middleware('permission:tickets.view');
+
+    Route::get(
+        '/tickets/options',
+        [SupportTicketController::class, 'options']
+    )->middleware('permission:tickets.manage');
+
+    Route::get(
+        '/tickets/{ticket}',
+        [SupportTicketController::class, 'show']
+    )->whereNumber('ticket')
+        ->middleware('permission:tickets.view');
+
+    Route::post(
+        '/tickets',
+        [SupportTicketController::class, 'store']
+    )->middleware('permission:tickets.manage');
+
+    Route::patch(
+        '/tickets/{ticket}',
+        [SupportTicketController::class, 'update']
+    )->whereNumber('ticket')
+        ->middleware('permission:tickets.manage');
+
+    Route::post(
+        '/tickets/{ticket}/transition',
+        [SupportTicketController::class, 'transition']
+    )->whereNumber('ticket')
+        ->middleware('permission:tickets.manage');
+
+    Route::post(
+        '/tickets/{ticket}/notes',
+        [SupportTicketController::class, 'addNote']
+    )->whereNumber('ticket')
+        ->middleware('permission:tickets.manage');
+});

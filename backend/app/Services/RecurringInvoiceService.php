@@ -136,7 +136,9 @@ class RecurringInvoiceService
             $subscription->next_billing_date =
                 $result['next_billing_date'];
 
-            $subscription->saveOrFail();
+            Subscription::trustedLifecycleWrite(
+                fn () => $subscription->saveOrFail()
+            );
 
             // Record automated system activity.
 

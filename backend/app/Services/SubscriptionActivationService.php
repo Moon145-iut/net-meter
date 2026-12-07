@@ -327,7 +327,11 @@ class SubscriptionActivationService
             $subscription->next_billing_date =
                 $result['next_billing_date'];
 
-            if (!$subscription->save()) {
+            $saved = Subscription::trustedLifecycleWrite(
+                fn () => $subscription->save()
+            );
+
+            if (!$saved) {
                 throw new RuntimeException(
                     'Unable to activate subscription.'
                 );

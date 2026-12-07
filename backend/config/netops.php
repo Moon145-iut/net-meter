@@ -15,4 +15,11 @@ return [
 
     ],
 
+    'radius' => [
+        'lifecycle_enabled' => env(
+            'NETOPS_RADIUS_LIFECYCLE',
+            false
+        ),
+    ],
+
 ];
