@@ -15,7 +15,8 @@ class GenerateRecurringInvoices extends Command
     protected $signature = 'netops:billing
         {--as-of= : Simulate billing on a YYYY-MM-DD date}
         {--subscription= : Process a specific subscription ID}
-        {--commit : Permanently generate eligible invoices}';
+        {--commit : Permanently generate eligible invoices}
+        {--all : Process all eligible subscriptions}';
 
     protected $description =
         'Inspect or generate recurring subscription invoices';
@@ -50,8 +51,33 @@ class GenerateRecurringInvoices extends Command
             return self::FAILURE;
         }
 
-        if ($commit && !$subscriptionId) {
-            $this->error('Permanent billing requires --subscription=ID.');
+        $all = (bool) $this->option('all');
+
+        if ($all && $subscriptionId) {
+            $this->error(
+                'Use either --all or --subscription, not both.'
+            );
+
+            return self::FAILURE;
+        }
+
+        if ($commit && !$subscriptionId && !$all) {
+            $this->error(
+                'Permanent billing requires --subscription=ID or --all.'
+            );
+
+            return self::FAILURE;
+        }
+
+        if (
+            $commit &&
+            $all &&
+            !config('netops.billing.automatic_enabled', false)
+        ) {
+            $this->error(
+                'Automatic billing is disabled in configuration.'
+            );
+
             return self::FAILURE;
         }
 
