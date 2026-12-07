@@ -15,6 +15,7 @@ use App\Http\Controllers\Api\PaymentPreviewController;
 use App\Http\Controllers\Api\EligiblePaymentController;
 use App\Http\Controllers\Api\PaymentRecordingController;
 use App\Http\Controllers\Api\PaymentReceiptController;
+use App\Http\Controllers\Api\SubscriptionActivationController;
 use App\Http\Controllers\Api\BillingOverviewController;
 
 Route::get('/health', [HealthController::class, 'index']);
@@ -177,6 +178,17 @@ Route::middleware('auth:sanctum')
         ])->middleware('permission:subscriptions.manage');
 
     });
+
+// Subscription activation eligibility
+
+Route::get(
+    '/subscriptions/{subscription}/activation-check',
+    SubscriptionActivationController::class
+)->whereNumber('subscription')
+    ->middleware([
+        'auth:sanctum',
+        'permission:subscriptions.manage',
+    ]);
 
 // Subscriptions eligible for initial invoice generation
 
