@@ -14,6 +14,7 @@ use App\Http\Controllers\Api\PaymentController;
 use App\Http\Controllers\Api\PaymentPreviewController;
 use App\Http\Controllers\Api\EligiblePaymentController;
 use App\Http\Controllers\Api\PaymentRecordingController;
+use App\Http\Controllers\Api\PaymentReceiptController;
 
 Route::get('/health', [HealthController::class, 'index']);
 
@@ -265,3 +266,14 @@ Route::post(
     'auth:sanctum',
     'permission:payments.record',
 ]);
+
+// Printable payment receipts
+
+Route::get(
+    '/payments/{payment}/receipt',
+    PaymentReceiptController::class
+)->whereNumber('payment')
+    ->middleware([
+        'auth:sanctum',
+        'permission:payments.view',
+    ]);

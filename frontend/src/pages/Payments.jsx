@@ -10,11 +10,13 @@ import {
   ChevronLeft,
   ChevronRight,
   Receipt,
+  Printer,
 } from 'lucide-react'
 
 import { getPayments } from '../services/payments'
 import { useAuth } from '../context/AuthContext'
 import PaymentForm from '../components/PaymentForm'
+import PaymentReceipt from '../components/PaymentReceipt'
 
 const statCards = [
   {
@@ -92,6 +94,8 @@ export default function Payments() {
     useState(false)
 
   const [success, setSuccess] = useState('')
+  const [selectedReceiptId, setSelectedReceiptId] =
+    useState(null)
 
   const [payments, setPayments] = useState([])
   const [summary, setSummary] = useState({})
@@ -228,6 +232,10 @@ export default function Payments() {
     setPage(1)
 
     refresh()
+
+    if (response.data?.id) {
+      setSelectedReceiptId(response.data.id)
+    }
   }
 
   if (showPaymentForm && canRecord) {
@@ -244,6 +252,14 @@ export default function Payments() {
 
   return (
     <div className="space-y-6">
+      {selectedReceiptId !== null && (
+        <PaymentReceipt
+          key={selectedReceiptId}
+          paymentId={selectedReceiptId}
+          onClose={() => setSelectedReceiptId(null)}
+        />
+      )}
+
       <section className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <p className="text-xs font-semibold uppercase tracking-wider text-blue-600">
@@ -423,6 +439,7 @@ export default function Payments() {
                   <th className="px-5 py-4">Subscription</th>
                   <th className="px-5 py-4">Amount</th>
                   <th className="px-5 py-4">Status</th>
+                  <th className="px-5 py-4">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -471,6 +488,26 @@ export default function Payments() {
                     </td>
                     <td className="px-5 py-4">
                       <StatusBadge status={payment.status} />
+                    </td>
+                    <td className="px-5 py-4">
+                      {payment.status === 'completed' ? (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setSelectedReceiptId(payment.id)
+                          }
+                          title="View payment receipt"
+                          aria-label={`View receipt for ${payment.payment_number}`}
+                          className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-blue-600 hover:bg-blue-50"
+                        >
+                          <Printer size={17} />
+                          Receipt
+                        </button>
+                      ) : (
+                        <span className="text-xs text-slate-400">
+                          Unavailable
+                        </span>
+                      )}
                     </td>
                   </tr>
                 ))}

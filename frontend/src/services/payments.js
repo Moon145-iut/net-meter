@@ -48,3 +48,12 @@ export async function recordPayment(data) {
 
   return response.data
 }
+
+export async function getPaymentReceipt(id, signal) {
+  const response = await api.get(
+    `/payments/${id}/receipt`,
+    { signal }
+  )
+
+  return response.data.data
+}
