@@ -15,6 +15,7 @@ use App\Http\Controllers\Api\PaymentPreviewController;
 use App\Http\Controllers\Api\EligiblePaymentController;
 use App\Http\Controllers\Api\PaymentRecordingController;
 use App\Http\Controllers\Api\PaymentReceiptController;
+use App\Http\Controllers\Api\BillingOverviewController;
 
 Route::get('/health', [HealthController::class, 'index']);
 
@@ -185,6 +186,16 @@ Route::get(
 )->middleware([
     'auth:sanctum',
     'permission:invoices.manage',
+]);
+
+// Recurring billing overview
+
+Route::get(
+'/invoices/billing-overview',
+BillingOverviewController::class
+)->middleware([
+'auth:sanctum',
+'permission:invoices.manage',
 ]);
 
 // Invoice Management APIs

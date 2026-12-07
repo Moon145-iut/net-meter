@@ -22,6 +22,7 @@ import {
 
 import { useAuth } from '../context/AuthContext'
 import InvoiceForm from '../components/InvoiceForm'
+import BillingOverview from '../components/BillingOverview'
 
 
 const statusStyles = {
@@ -915,6 +916,11 @@ export default function Invoices() {
         </div>
 
       </section>
+
+
+      {/* Recurring Billing Overview */}
+
+      {canManage && <BillingOverview />}
 
 
       {/* Invoice statistics */}
