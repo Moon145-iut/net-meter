@@ -5,6 +5,9 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\HealthController;
 use App\Http\Controllers\Api\CustomerController;
 use App\Http\Controllers\Api\InternetPlanController;
+use App\Http\Controllers\Api\SubscriptionController;
+use App\Http\Controllers\Api\InvoiceController;
+use App\Http\Controllers\Api\InvoicePreviewController;
 
 Route::get('/health', [HealthController::class, 'index']);
 
@@ -139,3 +142,52 @@ Route::middleware('auth:sanctum')
     });
 
 });
+// Subscription Management APIs
+
+Route::middleware('auth:sanctum')
+    ->prefix('subscriptions')
+    ->group(function () {
+
+        Route::get('/', [
+            SubscriptionController::class, 'index'
+        ])->middleware('permission:subscriptions.view');
+
+        Route::get('/{subscription}', [
+            SubscriptionController::class, 'show'
+        ])->middleware('permission:subscriptions.view');
+
+        Route::post('/', [
+            SubscriptionController::class, 'store'
+        ])->middleware('permission:subscriptions.manage');
+
+        Route::patch('/{subscription}', [
+            SubscriptionController::class, 'update'
+        ])->middleware('permission:subscriptions.manage');
+
+        Route::post('/{subscription}/cancel', [
+            SubscriptionController::class, 'cancel'
+        ])->middleware('permission:subscriptions.manage');
+
+    });
+    // Invoice Management APIs
+
+Route::middleware('auth:sanctum')
+    ->prefix('invoices')
+    ->group(function () {
+
+        Route::get('/', [
+            InvoiceController::class, 'index'
+        ])->middleware('permission:invoices.view');
+
+        Route::get('/{invoice}', [
+            InvoiceController::class, 'show'
+        ])->middleware('permission:invoices.view');
+
+    });
+Route::post(
+    '/invoices/preview',
+    InvoicePreviewController::class
+)->middleware([
+    'auth:sanctum',
+    'permission:invoices.manage',
+]);
