@@ -9,6 +9,11 @@ use App\Http\Controllers\Api\SubscriptionController;
 use App\Http\Controllers\Api\InvoiceController;
 use App\Http\Controllers\Api\InvoicePreviewController;
 use App\Http\Controllers\Api\InvoiceGenerationController;
+use App\Http\Controllers\Api\InvoiceBalanceController;
+use App\Http\Controllers\Api\PaymentController;
+use App\Http\Controllers\Api\PaymentPreviewController;
+use App\Http\Controllers\Api\EligiblePaymentController;
+use App\Http\Controllers\Api\PaymentRecordingController;
 
 Route::get('/health', [HealthController::class, 'index']);
 
@@ -209,4 +214,54 @@ Route::post(
 )->middleware([
     'auth:sanctum',
     'permission:invoices.manage',
+]);
+
+// Invoice payment balance
+
+Route::get(
+    '/invoices/{invoice}/balance',
+    InvoiceBalanceController::class
+)->middleware([
+    'auth:sanctum',
+    'permission:invoices.view',
+]);
+
+// Payment Management API
+
+Route::get(
+    '/payments',
+    [PaymentController::class, 'index']
+)->middleware([
+    'auth:sanctum',
+    'permission:payments.view',
+]);
+
+// Payment calculation preview
+
+Route::post(
+    '/payments/preview',
+    PaymentPreviewController::class
+)->middleware([
+    'auth:sanctum',
+    'permission:payments.record',
+]);
+
+// Invoices eligible for payment collection
+
+Route::get(
+    '/payments/eligible-invoices',
+    EligiblePaymentController::class
+)->middleware([
+    'auth:sanctum',
+    'permission:payments.record',
+]);
+
+// Permanent payment recording
+
+Route::post(
+    '/payments',
+    PaymentRecordingController::class
+)->middleware([
+    'auth:sanctum',
+    'permission:payments.record',
 ]);
