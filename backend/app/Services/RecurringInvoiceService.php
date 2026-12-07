@@ -1,0 +1,204 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\AuditLog;
+use App\Models\Invoice;
+use App\Models\Subscription;
+use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+
+class RecurringInvoiceService
+{
+    public function __construct(
+        private RecurringBillingService $billingService
+    ) {
+    }
+
+    public function generate(int $subscriptionId): array
+    {
+        return DB::transaction(function () use (
+            $subscriptionId
+        ) {
+
+            // Lock subscription.
+
+            $subscription = Subscription::query()
+                ->whereKey($subscriptionId)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            // Lock associated customer.
+
+            $customer = $subscription->customer()
+                ->lockForUpdate()
+                ->first();
+
+            $subscription->setRelation(
+                'customer',
+                $customer
+            );
+
+            $today = CarbonImmutable::now(
+                'Asia/Dhaka'
+            )->startOfDay();
+
+            // Recheck billing eligibility inside transaction.
+
+            $result = $this->billingService->inspect(
+                $subscription,
+                $today
+            );
+
+            if (!$result['eligible']) {
+                return [
+                    ...$result,
+                    'generated' => false,
+                ];
+            }
+
+            $calculation = $result['calculation'];
+
+            // Create recurring invoice.
+
+            $invoice = Invoice::create([
+
+                'invoice_number' =>
+                    'INV-' . (string) Str::ulid(),
+
+                'subscription_id' =>
+                    $subscription->id,
+
+                'billing_period_start' =>
+                    $result['billing_period_start'],
+
+                'billing_period_end' =>
+                    $result['billing_period_end'],
+
+                'issue_date' =>
+                    $today->toDateString(),
+
+                'due_date' =>
+                    $today->addDays(7)->toDateString(),
+
+                'subtotal' =>
+                    $calculation['subtotal'],
+
+                'discount_amount' =>
+                    $calculation['discount'],
+
+                'total_amount' =>
+                    $calculation['total'],
+
+                'currency' =>
+                    $subscription->currency,
+
+                'status' => 'issued',
+
+                'notes' =>
+                    'Automatically generated recurring invoice.',
+            ]);
+
+            // Store recurring invoice line items.
+
+            $invoice->items()->createMany(
+                array_map(
+                    function ($item) {
+                        return [
+                            'item_type' => 'subscription',
+
+                            'description' =>
+                                $item['description'],
+
+                            'quantity' =>
+                                $item['quantity'],
+
+                            'unit_price' =>
+                                $item['unit_price'],
+
+                            'amount' =>
+                                $item['amount'],
+                        ];
+                    },
+                    $calculation['items']
+                )
+            );
+
+            // Preserve previous billing date for audit history.
+
+            $previousBillingDate =
+                $subscription->next_billing_date
+                    ?->toDateString();
+
+            // Advance subscription billing date.
+
+            $subscription->next_billing_date =
+                $result['next_billing_date'];
+
+            $subscription->saveOrFail();
+
+            // Record automated system activity.
+
+            AuditLog::create([
+
+                'user_id' => null,
+
+                'action' =>
+                    'invoice.recurring_generated',
+
+                'entity_type' => 'Invoice',
+
+                'entity_id' => $invoice->id,
+
+                'old_values' => [
+                    'next_billing_date' =>
+                        $previousBillingDate,
+                ],
+
+                'new_values' => [
+
+                    'invoice_number' =>
+                        $invoice->invoice_number,
+
+                    'subscription_id' =>
+                        $subscription->id,
+
+                    'total_amount' =>
+                        $invoice->total_amount,
+
+                    'currency' =>
+                        $invoice->currency,
+
+                    'billing_period_start' =>
+                        $result['billing_period_start'],
+
+                    'billing_period_end' =>
+                        $result['billing_period_end'],
+
+                    'next_billing_date' =>
+                        $result['next_billing_date'],
+                ],
+
+                'description' =>
+                    'Recurring invoice generated by billing engine.',
+            ]);
+
+            return [
+
+                ...$result,
+
+                'generated' => true,
+
+                'invoice_id' => $invoice->id,
+
+                'invoice_number' =>
+                    $invoice->invoice_number,
+
+                'reason' =>
+                    'Recurring invoice generated successfully.',
+            ];
+
+        }, 3);
+    }
+}
