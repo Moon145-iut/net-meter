@@ -20,6 +20,9 @@ import {
   getInvoice,
 } from '../services/invoices'
 
+import { useAuth } from '../context/AuthContext'
+import InvoiceForm from '../components/InvoiceForm'
+
 
 const statusStyles = {
   draft: 'bg-amber-50 text-amber-700',
@@ -487,6 +490,15 @@ function InvoiceDetails({ invoice, onClose }) {
 
 export default function Invoices() {
 
+  const { hasPermission } = useAuth()
+
+  const canManage = hasPermission('invoices.manage')
+
+  const [showInvoiceForm, setShowInvoiceForm] =
+    useState(false)
+
+  const [success, setSuccess] = useState('')
+
   const [invoices, setInvoices] = useState([])
 
   const [summary, setSummary] = useState({})
@@ -746,6 +758,33 @@ export default function Invoices() {
     setDetailLoading(false)
   }
 
+  function handleInvoiceGenerated(response) {
+    setShowInvoiceForm(false)
+
+    setSuccess(
+      response.message || 'Invoice generated successfully.'
+    )
+
+    setSearchInput('')
+    setSearch('')
+    setStatus('')
+    setPage(1)
+
+    refresh()
+
+    if (response.data?.id) {
+      openInvoice(response.data.id)
+    }
+  }
+
+  if (showInvoiceForm && canManage) {
+    return (
+      <InvoiceForm
+        onClose={() => setShowInvoiceForm(false)}
+        onSuccess={handleInvoiceGenerated}
+      />
+    )
+  }
 
   // Invoice details view.
 
@@ -841,21 +880,39 @@ export default function Invoices() {
         </div>
 
 
-        <button
-          type="button"
-          onClick={refresh}
-          disabled={loading}
-          className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-700 disabled:opacity-50"
-        >
+        <div className="flex flex-wrap items-center gap-2">
 
-          <RefreshCw
-            size={16}
-            className={loading ? 'animate-spin' : ''}
-          />
+          <button
+            type="button"
+            onClick={refresh}
+            disabled={loading}
+            className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-700 disabled:opacity-50"
+          >
 
-          Refresh
+            <RefreshCw
+              size={16}
+              className={loading ? 'animate-spin' : ''}
+            />
 
-        </button>
+            Refresh
+
+          </button>
+
+          {canManage && (
+            <button
+              type="button"
+              onClick={() => {
+                setSuccess('')
+                setShowInvoiceForm(true)
+              }}
+              className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-blue-700"
+            >
+              <Receipt size={18} />
+              Generate Invoice
+            </button>
+          )}
+
+        </div>
 
       </section>
 
@@ -936,6 +993,15 @@ export default function Invoices() {
 
       )}
 
+
+      {success && (
+        <div
+          role="status"
+          className="rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-700"
+        >
+          {success}
+        </div>
+      )}
 
       {/* Error message */}
 

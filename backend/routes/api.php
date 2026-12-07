@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\InternetPlanController;
 use App\Http\Controllers\Api\SubscriptionController;
 use App\Http\Controllers\Api\InvoiceController;
 use App\Http\Controllers\Api\InvoicePreviewController;
+use App\Http\Controllers\Api\InvoiceGenerationController;
 
 Route::get('/health', [HealthController::class, 'index']);
 
@@ -169,7 +170,18 @@ Route::middleware('auth:sanctum')
         ])->middleware('permission:subscriptions.manage');
 
     });
-    // Invoice Management APIs
+
+// Subscriptions eligible for initial invoice generation
+
+Route::get(
+    '/invoices/eligible-subscriptions',
+    [InvoiceGenerationController::class, 'eligible']
+)->middleware([
+    'auth:sanctum',
+    'permission:invoices.manage',
+]);
+
+// Invoice Management APIs
 
 Route::middleware('auth:sanctum')
     ->prefix('invoices')
@@ -187,6 +199,13 @@ Route::middleware('auth:sanctum')
 Route::post(
     '/invoices/preview',
     InvoicePreviewController::class
+)->middleware([
+    'auth:sanctum',
+    'permission:invoices.manage',
+]);
+Route::post(
+    '/invoices/generate',
+    InvoiceGenerationController::class
 )->middleware([
     'auth:sanctum',
     'permission:invoices.manage',
