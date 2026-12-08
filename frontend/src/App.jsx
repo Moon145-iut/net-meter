@@ -23,27 +23,26 @@ import Subscriptions from './pages/Subscriptions'
 import Invoices from './pages/Invoices'
 import Payments from './pages/Payments'
 import SupportTickets from './pages/SupportTickets'
+import Inventory from './pages/Inventory'
+import RevenueGuard from './pages/RevenueGuard'
 
 import { routePermissions } from './config/permissions'
 
-
-// Modules that are not implemented yet.
-
 const modules = [
-  { path: 'inventory', title: 'Inventory Management' },
-  { path: 'reports', title: 'Reports and Analytics' },
-  { path: 'settings', title: 'System Settings' },
+  {
+    path: 'reports',
+    title: 'Reports and Analytics',
+  },
+  {
+    path: 'settings',
+    title: 'System Settings',
+  },
 ]
 
-
 export default function App() {
-
   return (
-
     <BrowserRouter>
-
       <AuthProvider>
-
         <Routes>
 
           {/* Public login page */}
@@ -52,7 +51,6 @@ export default function App() {
             path="/login"
             element={<Login />}
           />
-
 
           {/* Authentication required */}
 
@@ -76,7 +74,6 @@ export default function App() {
                 }
               />
 
-
               {/* Customers */}
 
               <Route
@@ -89,7 +86,6 @@ export default function App() {
                   </PermissionRoute>
                 }
               />
-
 
               {/* Internet Plans */}
 
@@ -104,7 +100,6 @@ export default function App() {
                 }
               />
 
-
               {/* Subscriptions */}
 
               <Route
@@ -117,7 +112,6 @@ export default function App() {
                   </PermissionRoute>
                 }
               />
-
 
               {/* Invoices and Billing */}
 
@@ -145,7 +139,6 @@ export default function App() {
                 }
               />
 
-
               {/* RADIUS Accounts */}
 
               <Route
@@ -158,7 +151,6 @@ export default function App() {
                   </PermissionRoute>
                 }
               />
-
 
               {/* Network Sessions */}
 
@@ -186,11 +178,22 @@ export default function App() {
                 }
               />
 
+              {/* Inventory Management */}
+
+              <Route
+                path="inventory"
+                element={
+                  <PermissionRoute
+                    permission="inventory.view"
+                  >
+                    <Inventory />
+                  </PermissionRoute>
+                }
+              />
 
               {/* Upcoming modules */}
 
               {modules.map(({ path, title }) => (
-
                 <Route
                   key={path}
                   path={path}
@@ -202,13 +205,23 @@ export default function App() {
                     </PermissionRoute>
                   }
                 />
-
               ))}
+              {/* RevenueGuard */}
+
+<Route
+  path="revenueguard"
+  element={
+    <PermissionRoute
+      permission="revenueguard.view"
+    >
+      <RevenueGuard />
+    </PermissionRoute>
+  }
+/>
 
             </Route>
-
+                
           </Route>
-
 
           {/* Unknown routes */}
 
@@ -218,10 +231,7 @@ export default function App() {
           />
 
         </Routes>
-
       </AuthProvider>
-
     </BrowserRouter>
-
   )
 }

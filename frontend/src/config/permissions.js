@@ -11,4 +11,5 @@ export const routePermissions = {
   '/inventory': 'inventory.view',
   '/reports': 'reports.view',
   '/settings': 'settings.view',
+  '/revenueguard': 'revenueguard.view',
 }

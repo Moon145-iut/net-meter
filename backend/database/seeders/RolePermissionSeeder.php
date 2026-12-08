@@ -63,6 +63,11 @@ class RolePermissionSeeder extends Seeder
                     'manage',
                 ],
 
+                'revenueguard' => [
+                    'view',
+                    'manage',
+                ],
+
                 'reports' => [
                     'view',
                     'financial',
@@ -149,6 +154,8 @@ class RolePermissionSeeder extends Seeder
                         'inventory.manage',
                         'reports.view',
                         'reports.financial',
+                        'revenueguard.view',
+                        'revenueguard.manage',
                     ],
                 ],
 
@@ -170,6 +177,7 @@ class RolePermissionSeeder extends Seeder
                         'payments.record',
                         'reports.view',
                         'reports.financial',
+                        'revenueguard.view',
                     ],
                 ],
 

@@ -1,5 +1,6 @@
 from fastapi import FastAPI
 from fastapi.responses import JSONResponse
+from app.revenueguard import router as revenueguard_router
 
 from app.services.health import (
     check_database,
@@ -14,7 +15,7 @@ app = FastAPI(
     ),
     version="1.0.0",
 )
-
+app.include_router(revenueguard_router)
 
 @app.get("/", tags=["General"])
 def root():

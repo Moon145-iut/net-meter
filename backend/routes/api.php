@@ -19,6 +19,8 @@ use App\Http\Controllers\Api\SubscriptionActivationController;
 use App\Http\Controllers\Api\SubscriptionLifecycleController;
 use App\Http\Controllers\Api\BillingOverviewController;
 use App\Http\Controllers\Api\SupportTicketController;
+use App\Http\Controllers\Api\InventoryController;
+use App\Http\Controllers\Api\RevenueGuardController;
 
 Route::get('/health', [HealthController::class, 'index']);
 
@@ -356,4 +358,68 @@ Route::middleware('auth:sanctum')->group(function () {
         [SupportTicketController::class, 'addNote']
     )->whereNumber('ticket')
         ->middleware('permission:tickets.manage');
+});
+Route::middleware('auth:sanctum')->group(function () {
+
+    Route::get(
+        '/inventory',
+        [InventoryController::class, 'index']
+    )->middleware('permission:inventory.view');
+
+    Route::get(
+        '/inventory/customers',
+        [InventoryController::class, 'customers']
+    )->middleware('permission:inventory.manage');
+
+    Route::get(
+        '/inventory/{asset}',
+        [InventoryController::class, 'show']
+    )->whereNumber('asset')
+        ->middleware('permission:inventory.view');
+
+    Route::post(
+        '/inventory',
+        [InventoryController::class, 'store']
+    )->middleware('permission:inventory.manage');
+
+    Route::post(
+        '/inventory/{asset}/transition',
+        [InventoryController::class, 'transition']
+    )->whereNumber('asset')
+        ->middleware('permission:inventory.manage');
+
+});
+Route::middleware('auth:sanctum')->group(function () {
+    Route::get(
+        '/revenueguard/history',
+        [RevenueGuardController::class, 'history']
+    )->middleware('permission:revenueguard.view');
+
+    Route::get(
+        '/revenueguard/history/{scan}',
+        [RevenueGuardController::class, 'showScan']
+    )->whereNumber('scan')
+        ->middleware('permission:revenueguard.view');
+
+    Route::get(
+        '/revenueguard/findings',
+        [RevenueGuardController::class, 'findings']
+    )->middleware('permission:revenueguard.view');
+
+    Route::post(
+        '/revenueguard/scan',
+        [RevenueGuardController::class, 'scan']
+    )->middleware([
+        'permission:revenueguard.manage',
+        'throttle:6,1',
+    ]);
+
+    Route::patch(
+        '/revenueguard/findings/{finding}',
+        [RevenueGuardController::class, 'updateFinding']
+    )->whereNumber('finding')
+        ->middleware([
+            'permission:revenueguard.manage',
+            'throttle:30,1',
+        ]);
 });
