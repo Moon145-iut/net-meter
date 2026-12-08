@@ -256,8 +256,3 @@ Some operational features remain outside the current scope, including automatic 
 - Cross-service communication.
 - Software testing and defect investigation.
 
----
-
-**Project:** NetOps ERP — ISP Management & Network Operations Platform  
-**Repository:** https://github.com/Moon145-iut/net-meter  
-**Developer:** Fatema Tuz Zohora Moon
